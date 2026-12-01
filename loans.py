@@ -58,7 +58,8 @@ class LoanLedger:
         return [loan for loan in self._loans if loan.returned_on is None]
 
     def _open_for(self, isbn: str) -> Loan | None:
+        wanted = isbn.replace("-", "").replace(" ", "")
         for loan in self._loans:
-            if loan.isbn == isbn and loan.returned_on is None:
+            if loan.isbn.replace("-", "").replace(" ", "") == wanted and loan.returned_on is None:
                 return loan
         return None
