@@ -34,9 +34,8 @@ class Loan:
         return today > self.due_date() + timedelta(days=grace_days)
 
     def days_overdue(self, today: date) -> int:
-        if not self.is_overdue(today):
-            return 0
-        return (today - self.due_date()).days
+        end = self.returned_on if self.returned_on is not None else today
+        return max(0, (end - self.due_date()).days)
 
 
 class LoanLedger:
