@@ -46,6 +46,8 @@ class LoanLedger:
         self._loans: list[Loan] = list(loans or [])
 
     def borrow(self, isbn: str, borrower_id: str, when: date) -> Loan:
+        if not borrower_id or not borrower_id.strip():
+            raise ValueError("borrower_id is required")
         if self._open_for(isbn) is not None:
             raise ValueError(f"book already on loan: {isbn}")
         held = sum(1 for o in self._loans if o.borrower_id == borrower_id and o.returned_on is None)
