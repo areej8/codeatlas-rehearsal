@@ -66,11 +66,14 @@ class LoanLedger:
 
     def open_loans(self, borrower_id: str | None = None) -> list[Loan]:
         """Open loans: all of them, or only those of borrower_id when it is given."""
-        return [
-            loan
-            for loan in self._loans
-            if loan.returned_on is None and (borrower_id is None or loan.borrower_id == borrower_id)
-        ]
+        return sorted(
+            (
+                loan
+                for loan in self._loans
+                if loan.returned_on is None and (borrower_id is None or loan.borrower_id == borrower_id)
+            ),
+            key=lambda loan: loan.borrowed_on,
+        )
 
     def _open_for(self, isbn: str) -> Loan | None:
         wanted = isbn.replace("-", "").replace(" ", "")
