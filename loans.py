@@ -59,8 +59,13 @@ class LoanLedger:
         loan.returned_on = when
         return loan
 
-    def open_loans(self) -> list[Loan]:
-        return [loan for loan in self._loans if loan.returned_on is None]
+    def open_loans(self, borrower_id: str | None = None) -> list[Loan]:
+        """Open loans: all of them, or only those of borrower_id when it is given."""
+        return [
+            loan
+            for loan in self._loans
+            if loan.returned_on is None and (borrower_id is None or loan.borrower_id == borrower_id)
+        ]
 
     def _open_for(self, isbn: str) -> Loan | None:
         for loan in self._loans:
