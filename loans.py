@@ -22,6 +22,8 @@ class Loan:
 
     def due_date(self) -> date:
         due = self.borrowed_on + timedelta(days=LOAN_PERIOD_DAYS)
+        if due.weekday() == 5:  # Saturday: the library is closed
+            due += timedelta(days=2)
         if due.weekday() == 6:  # Sunday: the library is closed
             due += timedelta(days=1)
         return due
