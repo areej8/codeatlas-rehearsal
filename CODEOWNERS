@@ -10,6 +10,7 @@
 #   payments/ is owned by Areej → SBX-4 (late fee) and SBX-5 (owner-approve-then-push)
 #   books.py  is owned by Saleha → SBX-6 PASS scenario
 #   catch-all is Yusra
+#   loans.py return rules are reviewed by Yusra
 
 *                    @YusraM-100
 /books.py            @salehamuhammad
