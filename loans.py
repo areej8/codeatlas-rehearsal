@@ -56,6 +56,8 @@ class LoanLedger:
         loan = self._open_for(isbn)
         if loan is None:
             raise KeyError(f"no open loan for {isbn}")
+        if when < loan.borrowed_on:
+            raise ValueError(f"return date {when} is before the loan date {loan.borrowed_on}")
         loan.returned_on = when
         return loan
 
