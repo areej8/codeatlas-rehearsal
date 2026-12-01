@@ -56,6 +56,7 @@ class LoanLedger:
         return loan
 
     def return_book(self, isbn: str, when: date) -> Loan:
+        when = date(when.year, when.month, when.day)  # a scanner datetime keeps only its date
         loan = self._open_for(isbn)
         if loan is None:
             raise KeyError(f"no open loan for {isbn}")
