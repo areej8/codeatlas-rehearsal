@@ -21,7 +21,10 @@ class Loan:
     returned_on: date | None = None
 
     def due_date(self) -> date:
-        return self.borrowed_on + timedelta(days=LOAN_PERIOD_DAYS)
+        due = self.borrowed_on + timedelta(days=LOAN_PERIOD_DAYS)
+        if due.weekday() == 6:  # Sunday: the library is closed
+            due += timedelta(days=1)
+        return due
 
     def is_overdue(self, today: date) -> bool:
         if self.returned_on is not None:
