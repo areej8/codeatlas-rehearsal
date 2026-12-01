@@ -55,6 +55,7 @@ class LoanLedger:
         return loan
 
     def open_loans(self, borrower_id: str | None = None) -> list[Loan]:
+        """Open loans: all of them, or only those of borrower_id when it is given."""
         return [
             loan
             for loan in self._loans
