@@ -43,6 +43,9 @@ class LoanLedger:
     def borrow(self, isbn: str, borrower_id: str, when: date) -> Loan:
         if self._open_for(isbn) is not None:
             raise ValueError(f"book already on loan: {isbn}")
+        held = sum(1 for o in self._loans if o.borrower_id == borrower_id and o.returned_on is None)
+        if held >= 3:
+            raise ValueError(f"borrower {borrower_id} already has 3 open loans")
         loan = Loan(isbn=isbn, borrower_id=borrower_id, borrowed_on=when)
         self._loans.append(loan)
         return loan
