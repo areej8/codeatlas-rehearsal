@@ -30,9 +30,7 @@ class Loan:
 
     def days_overdue(self, today: date) -> int:
         end = self.returned_on if self.returned_on is not None else today
-        if end <= self.due_date():
-            return 0
-        return (end - self.due_date()).days
+        return max(0, (end - self.due_date()).days)
 
 
 class LoanLedger:
