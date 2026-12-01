@@ -42,8 +42,8 @@ class Loan:
 class LoanLedger:
     """Open and historical loans across the catalog."""
 
-    def __init__(self) -> None:
-        self._loans: list[Loan] = []
+    def __init__(self, loans: list[Loan] | None = None) -> None:
+        self._loans: list[Loan] = list(loans or [])
 
     def borrow(self, isbn: str, borrower_id: str, when: date) -> Loan:
         if self._open_for(isbn) is not None:
@@ -68,7 +68,8 @@ class LoanLedger:
         ]
 
     def _open_for(self, isbn: str) -> Loan | None:
+        wanted = isbn.replace("-", "").replace(" ", "")
         for loan in self._loans:
-            if loan.isbn == isbn and loan.returned_on is None:
+            if loan.isbn.replace("-", "").replace(" ", "") == wanted and loan.returned_on is None:
                 return loan
         return None
