@@ -23,10 +23,12 @@ class Loan:
     def due_date(self) -> date:
         return self.borrowed_on + timedelta(days=LOAN_PERIOD_DAYS)
 
-    def is_overdue(self, today: date) -> bool:
+    def is_overdue(self, today: date, grace_days: int = 0) -> bool:
+        if grace_days < 0:
+            raise ValueError(f"grace_days must not be negative: {grace_days}")
         if self.returned_on is not None:
             return False
-        return today > self.due_date()
+        return today > self.due_date() + timedelta(days=grace_days)
 
     def days_overdue(self, today: date) -> int:
         if not self.is_overdue(today):
