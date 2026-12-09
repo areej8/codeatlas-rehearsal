@@ -1,12 +1,8 @@
-"""Loan tracking for the CodeAtlas sandbox app.
-
-Pairs ISBNs from `books` with borrower IDs. Due-date logic lives here;
-late-fee calculation is in `payments.fees` so scenario PRs can touch each
-module in isolation.
-"""
-
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
+
+from payments.fees import calculate_total_fines, is_borrowing_eligible
 
 LOAN_PERIOD_DAYS = 14
 
@@ -49,14 +45,34 @@ class LoanLedger:
     def __init__(self, loans: list[Loan] | None = None) -> None:
         self._loans: list[Loan] = list(loans or [])
 
+    def borrower_total_fines(self, borrower_id: str, today: date) -> Decimal:
+        """Calculate fines across the borrower's outstanding loans."""
+        loans = self.open_loans(borrower_id)
+        overdue_days = []
+        for loan in loans:
+            overdue_days.append(loan.days_overdue(today))
+        return calculate_total_fines(overdue_days)
+
+    def can_borrow(self, borrower_id: str, today: date) -> bool:
+        """Check borrowing eligibility against outstanding fines."""
+        total_fines = self.borrower_total_fines(borrower_id, today)
+        return is_borrowing_eligible(total_fines)
+
     def borrow(self, isbn: str, borrower_id: str, when: date) -> Loan:
         if not borrower_id or not borrower_id.strip():
             raise ValueError("borrower_id is required")
         if self._open_for(isbn) is not None:
             raise ValueError(f"book already on loan: {isbn}")
-        held = sum(1 for o in self._loans if o.borrower_id == borrower_id and o.returned_on is None)
+
+        held = len(self.open_loans(borrower_id))
         if held >= 5:
             raise ValueError(f"borrower {borrower_id} already has 5 open loans")
+
+        if not self.can_borrow(borrower_id, when):
+            raise ValueError(
+                f"Borrower {borrower_id} has outstanding fines exceeding $20.00"
+            )
+
         loan = Loan(isbn=isbn, borrower_id=borrower_id, borrowed_on=when)
         self._loans.append(loan)
         return loan
