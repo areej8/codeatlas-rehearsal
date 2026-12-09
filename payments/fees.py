@@ -43,3 +43,16 @@ def format_receipt(member_name: str, book_title: str, loan_days: int) -> str:
         f"  Loan:   {loan_days} days\n"
         f"{header}"
     )
+
+    
+def calculate_total_fines(overdue_days: list[int]) -> Decimal:
+    """Calculate aggregate overdue fines across outstanding loans."""
+    total = Decimal("0.00")
+    for days in overdue_days:
+        total += calculate_late_fee(days)
+    return total
+
+
+def is_borrowing_eligible(total_fines: Decimal) -> bool:
+    """Allow borrowing when outstanding fines do not exceed $20."""
+    return total_fines <= Decimal("20.00")
