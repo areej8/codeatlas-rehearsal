@@ -7,7 +7,7 @@ without a matching ticket.
 
 from decimal import Decimal
 
-DAILY_LATE_FEE = Decimal("0.25")
+DAILY_LATE_FEE = Decimal("0.50")
 MAX_LATE_FEE = Decimal("10.00")
 
 
