@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from books import Book, Catalog
 from loans import LoanLedger
-from payments.fees import DAILY_LATE_FEE, calculate_late_fee, is_fee_waivable
+from payments.fees import calculate_late_fee, is_fee_waivable
 
 
 def test_catalog_add_and_find() -> None:
@@ -26,14 +26,19 @@ def test_loan_lifecycle_marks_returned() -> None:
 
 def test_late_fee_zero_when_not_overdue() -> None:
     assert calculate_late_fee(0) == Decimal("0.00")
+    assert calculate_late_fee(-1) == Decimal("0.00")
 
 
 def test_late_fee_scales_with_days() -> None:
-    assert calculate_late_fee(3) == DAILY_LATE_FEE * 3
+    assert calculate_late_fee(1) == Decimal("0.50")
+    assert calculate_late_fee(3) == Decimal("1.50")
+    assert calculate_late_fee(19) == Decimal("9.50")
 
 
 def test_late_fee_capped() -> None:
-    assert calculate_late_fee(10_000) == Decimal("10.00")
+    assert calculate_late_fee(20) == Decimal("10.00")
+    assert calculate_late_fee(21) == Decimal("10.00")
+    assert calculate_late_fee(10000) == Decimal("10.00")
 
 
 def test_first_offence_short_delay_is_waivable() -> None:
